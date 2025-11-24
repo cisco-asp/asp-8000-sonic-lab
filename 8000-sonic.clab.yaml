@@ -1,0 +1,99 @@
+name: asp_sonic_lab
+
+mgmt:
+  network: mgmt_intf
+  bridge: mgmt_bridge
+  ipv4-subnet: 198.18.128.0/18
+  ipv4-gw: 198.18.130.5
+
+topology:
+  kinds:
+    xrd:
+      image: ${XRD_IMAGE:=ios-xr/xrd-control-plane}:${XRD_VERSION:=25.2.1}
+      env:
+        CLAB_MGMT_VRF: Mgmt-intf
+
+# SONiC supported PIDs
+# 8201,8101-32H,8102-64H,8101-32FH,8201-32FH,8202-32FH-M,8201-24H8FH
+# pass pid via environment variable PID
+# SONiC image username: admin, password: password
+
+  nodes:
+    rr-xrd-51:
+      kind: xrd
+      startup-config: configs/xrd_config.cfg
+      mgmt-ipv4: 198.18.130.51
+
+    leaf-11:
+      kind: linux
+      image: c8000-clab-sonic:202510
+      env:
+        IMAGE: /opt/cisco/images/sonic-cisco-8000.bin
+        PID: '8101-32H'
+      mgmt-ipv4: 198.18.130.11
+
+    leaf-12:
+      kind: linux
+      image: c8000-clab-sonic:202510
+      env:
+        IMAGE: /opt/cisco/images/sonic-cisco-8000.bin
+        PID: '8101-32H'
+      mgmt-ipv4: 198.18.130.12
+
+    leaf-13:
+      kind: linux
+      image: c8000-clab-sonic:202510
+      env:
+        IMAGE: /opt/cisco/images/sonic-cisco-8000.bin
+        PID: '8101-32H'
+      mgmt-ipv4: 198.18.130.13
+
+    leaf-14:
+      kind: linux
+      image: c8000-clab-sonic:202510
+      env:
+        IMAGE: /opt/cisco/images/sonic-cisco-8000.bin
+        PID: '8201-32FH'
+      mgmt-ipv4: 198.18.130.14
+
+    spine-21:
+      kind: linux
+      image: c8000-clab-sonic:202510
+      env:
+        IMAGE: /opt/cisco/images/sonic-cisco-8000.bin
+        PID: '8102-64H'
+      mgmt-ipv4: 198.18.130.21
+
+    spine-22:
+      kind: linux
+      image: c8000-clab-sonic:202510
+      env:
+        IMAGE: /opt/cisco/images/sonic-cisco-8000.bin
+        PID: '8102-64H'
+      mgmt-ipv4: 198.18.130.22
+
+    host1:
+      kind: linux
+      image: ghcr.io/cisco-asp/ubuntu-clab-host:latest
+      mgmt-ipv4: 198.18.130.100
+
+    host2:
+      kind: linux
+      image: ghcr.io/cisco-asp/ubuntu-clab-host:latest
+      mgmt-ipv4: 198.18.130.101
+
+  links:
+    - endpoints: [ "leaf-11:eth1", "spine-21:eth1" ]
+    - endpoints: [ "leaf-12:eth1", "spine-21:eth2" ]
+    - endpoints: [ "leaf-13:eth1", "spine-21:eth3" ]
+    - endpoints: [ "leaf-14:eth1", "spine-21:eth4" ]
+    - endpoints: [ "leaf-11:eth2", "spine-22:eth1" ]
+    - endpoints: [ "leaf-12:eth2", "spine-22:eth2" ]
+    - endpoints: [ "leaf-13:eth2", "spine-22:eth3" ]
+    - endpoints: [ "leaf-14:eth2", "spine-22:eth4" ]
+    - endpoints: [ "rr-xrd-51:Gi0-0-0-0", "spine-21:eth5" ]
+    - endpoints: [ "rr-xrd-51:Gi0-0-0-1", "spine-22:eth5" ]
+    - endpoints: [ "host1:eth1", "leaf-11:eth3" ]
+    - endpoints: [ "host1:eth2", "leaf-12:eth3" ]
+    - endpoints: [ "host2:eth1", "leaf-13:eth3" ]
+    - endpoints: [ "host2:eth2", "leaf-14:eth3" ]
